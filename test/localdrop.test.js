@@ -6,6 +6,29 @@ import { setTimeout as delay } from 'node:timers/promises'
 import WebSocket from 'ws'
 import { JSDOM, VirtualConsole } from 'jsdom'
 import { createApp, localURLs } from '../server.js'
+import { startLocalDrop } from '../start-windows.js'
+
+test('the Windows launcher creates a fresh pairing session if its preferred port is busy', async (t) => {
+  const host = '127.0.0.1'
+  const first = await startLocalDrop(0, host)
+  t.after(() => first.close())
+  const busyPort = first.server.address().port
+  const second = await startLocalDrop(busyPort, host)
+  t.after(() => second.close())
+  const port = second.server.address().port
+  assert.notEqual(port, busyPort)
+  const origin = 'http://' + host + ':' + port
+  const socket = new WebSocket('ws://' + host + ':' + port + '/pair', { origin })
+  t.after(() => socket.terminate())
+  const invite = await new Promise((resolve, reject) => {
+    socket.once('error', reject)
+    socket.once('open', () => socket.send(JSON.stringify({ type: 'hello', name: 'Laptop' })))
+    socket.once('message', (data) => resolve(JSON.parse(data.toString())))
+  })
+  assert.equal(invite.type, 'invite')
+  assert.equal(new URL(invite.url).origin, origin)
+  assert.ok(invite.qr.includes('<svg'))
+})
 
 test('a laptop invitation prefers Wi-Fi over virtual network adapters', () => {
   const ipv4 = (address) => [{ address, family: 'IPv4', internal: false }]

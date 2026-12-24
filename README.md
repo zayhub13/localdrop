@@ -6,7 +6,9 @@ Send files between two browsers on the same local network. Open LocalDrop on a l
 
 ## Run
 
-Install Node.js 22.12 or newer, then run these commands in the project folder.
+On Windows with Node.js 22.12 or newer, double-click **Start LocalDrop.cmd**. It installs missing dependencies on the first run and opens a new browser tab. Keep the terminal open and use the QR code in that new tab. If port 3030 is busy, the launcher picks a free port.
+
+To start manually, install Node.js 22.12 or newer, then run these commands in the project folder.
 
 ```sh
 npm ci
@@ -20,6 +22,10 @@ npm start
 5. Keep both tabs open. Either side can pause, resume or cancel. Use **Devices** to disconnect. Stop the server with Ctrl+C.
 
 For a quick test on one computer, open the local page in two tabs and pair using the numeric code. Change the device names before pairing to tell the tabs apart.
+
+### If the phone times out
+
+Open the full **Phone** address shown by the Windows launcher, including the printed port and the `http://` prefix. The **Laptop** address only works on the computer. When the phone opens the page, the launcher prints **Another device reached LocalDrop**. If you see a timeout and no message, check that both devices are on the same Wi-Fi outside the guest network. To test another network, connect the laptop to your phone's hotspot, restart LocalDrop and scan the new QR code.
 
 ## How transfers work
 
