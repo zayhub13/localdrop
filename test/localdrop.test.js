@@ -5,7 +5,25 @@ import { randomBytes } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import WebSocket from 'ws'
 import { JSDOM, VirtualConsole } from 'jsdom'
-import { createApp } from '../server.js'
+import { createApp, localURLs } from '../server.js'
+
+test('a laptop invitation prefers Wi-Fi over virtual network adapters', () => {
+  const ipv4 = (address) => [{ address, family: 'IPv4', internal: false }]
+  const adapters = {
+    'VMware Network Adapter VMnet1': ipv4('192.168.255.1'),
+    'vEthernet (WSL)': ipv4('172.17.0.1'),
+    Ethernet: ipv4('192.168.0.3'),
+    'Wi-Fi': ipv4('192.168.1.2'),
+    Loopback: [{ address: '127.0.0.1', family: 'IPv4', internal: true }],
+  }
+  assert.deepEqual(localURLs(3030, '0.0.0.0', adapters), [
+    'http://192.168.1.2:3030',
+    'http://192.168.0.3:3030',
+    'http://192.168.255.1:3030',
+    'http://172.17.0.1:3030',
+  ])
+  assert.deepEqual(localURLs(3030, '127.0.0.1', adapters), ['http://127.0.0.1:3030'])
+})
 
 const [view, transport, app] = await Promise.all(
   ['view', 'transport', 'app'].map((file) =>

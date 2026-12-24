@@ -30,12 +30,18 @@ const fileName = (str) =>
   clean(str, 160)
     .replace(/[\\/:*?"<>|]/g, '_')
     .replace(/^\.+|[. ]+$/g, '') || 'download'
-function localURLs(port, host) {
+export function localURLs(port, host, interfaces = networkInterfaces()) {
   if (host !== '0.0.0.0') return ['http://' + host + ':' + port]
+  // Present the Wi-Fi address first when Windows also lists VM or VPN adapters.
+  const rank = (name) => {
+    if (/vmware|virtual|vethernet|vbox|vpn|docker|loopback|hyper-v|^tun|^tap/i.test(name)) return 2
+    return /wi-?fi|wireless|^wl/i.test(name) ? 0 : 1
+  }
   return [
     ...new Set(
-      Object.values(networkInterfaces())
-        .flat()
+      Object.entries(interfaces)
+        .sort(([a], [b]) => rank(a) - rank(b))
+        .flatMap(([, addresses]) => addresses)
         .filter((a) => !a.internal && a.family === 'IPv4')
         .map((a) => 'http://' + a.address + ':' + port),
     ),
@@ -320,6 +326,9 @@ export function createApp({ host = '127.0.0.1', port = 0 } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const host = process.env.HOST || '0.0.0.0'
   const port = await createApp({ host, port: Number(process.env.PORT || 3030) }).start()
-  console.log('LocalDrop   http://127.0.0.1:' + port)
-  for (const url of localURLs(port, host)) console.log('Pair on the same network   ' + url)
+  const laptopHost = host === '0.0.0.0' ? '127.0.0.1' : host
+  console.log('LocalDrop   http://' + laptopHost + ':' + port)
+  if (host !== '127.0.0.1' && host !== 'localhost') {
+    for (const url of localURLs(port, host)) console.log('Pair on the same network   ' + url)
+  }
 }
