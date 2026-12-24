@@ -1,0 +1,26 @@
+{
+  "name": "localdrop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pair two browsers on a local network and send files.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "qrcode.react": "4.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "jsdom": "30.1.3",
+    "lru-cache": "11.5.3",
+    "prettier": "3.10.1",
+    "whatwg-url": "17.3.0"
+  }
+}

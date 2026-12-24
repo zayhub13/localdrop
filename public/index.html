@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>LocalDrop</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="defs">
+      <defs>
+        <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse">
+          <path d="M0 0h1v1H0zM1 1h1v1H1z" fill="currentColor" />
+        </pattern>
+      </defs>
+    </svg>
+    <main>
+      <article class="window">
+        <header>
+          <button id="theme" aria-label="Invert colors" title="Invert colors"></button>
+          <span class="rules"></span>
+          <h1>LocalDrop</h1>
+          <span class="rules"></span> <button id="help" aria-label="Help" title="Help">?</button>
+        </header>
+        <div id="page"><p class="loading">Connecting…</p></div>
+        <noscript>Enable JavaScript to pair your devices.</noscript>
+      </article>
+      <div id="notice" role="status"></div>
+    </main>
+    <input type="file" id="picker" multiple hidden />
+    <dialog aria-labelledby="modal-title"></dialog>
+  </body>
+</html>
